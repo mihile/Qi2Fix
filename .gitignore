@@ -1,0 +1,15 @@
+.gradle/
+build/
+local.properties
+*.jks
+*.p12
+*.secret
+*.apk
+*.idsig
+*.log
+*.zip
+*.mp4
+qi2fix-settings.png
+sign.ps1
+Start-Qi-USB.bat
+check-qi.sh

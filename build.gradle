@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' version '8.9.1' }
+android {
+    namespace 'kr.mihile.qiauto'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'kr.mihile.qiauto'
+        minSdk 31
+        targetSdk 35
+        versionCode 21
+        versionName '1.0.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'dev.rikka.shizuku:api:13.1.5'
+    implementation 'dev.rikka.shizuku:provider:13.1.5'
+}
+
+
+
+
+
+
+
+
+
+
