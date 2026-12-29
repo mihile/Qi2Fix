@@ -93,7 +93,7 @@ public class Monitor extends Service {
         if(test && searching()){
             prefs(this).edit().putBoolean("attached",true).putBoolean("fast",fast)
                 .putLong("return",deadline)
-                .putString("result",fast?"고속 충전 감지":"충전 속도 확인 중").apply();
+                .putString("result",fast?"fast":"checking").apply();
         }
     }
     static final String SEARCH="search", CANCEL="cancel";
@@ -123,7 +123,7 @@ public class Monitor extends Service {
     void beginCycle(){
         detached=returned=confirming=false;
         if(!normal(battery())||!permitted()||!call(QiWorker.START)){
-            if(test)result("충전 재시작을 시작할 수 없어요");
+            if(test)result("err_start");
             release();return;
         }
         cycling=true;
@@ -131,7 +131,7 @@ public class Monitor extends Service {
         mark(true);
         release();
         lock.acquire((seconds+28)*1000L);
-        if(test)phase(2,seconds,"충전 일시 정지");
+        if(test)phase(2,seconds,"pausing");
         notifyUi();
         Log.i(TAG,"retry seconds="+seconds+" search="+test);
         // Fallback only if the phone never reports a new wireless connection.
@@ -146,21 +146,21 @@ public class Monitor extends Service {
         if(!wireless(now)){call(QiWorker.RESTORE);mark(false);}
         if(!test || !searching())return;
         if(!detached || !returned || !wireless(now) || !permitted()){
-            result("충전기 연결이 끊겨 탐색을 멈췄어요");return;
+            result("err_disconnected");return;
         }
         if(mode==100 && now.getIntExtra("status",0)==BatteryManager.BATTERY_STATUS_CHARGING){
             prefs(this).edit().putInt("seconds",seconds).putInt("found",seconds).putBoolean("scan",false)
-                .putString("result",seconds+"초에서 고속 무선충전을 확인했어요").apply();
+                .putString("result","ok:"+seconds).apply();
         }else if(normal(now) && seconds<12){
             seconds++;
             beginCycle();
-        }else result("12초까지 고속 충전이 확인되지 않았어요");
+        }else result("err_not_found");
     }
     void evaluate(Intent i){
         if(i==null)return;
         if(cycling){
             if(!wireless(i)){
-                if(returned && test && searching())result("충전기 연결이 해제됐어요");
+                if(returned && test && searching())result("err_unplugged");
                 detached=true;
             }else if(detached){
                 observeReturn(i);
@@ -177,11 +177,11 @@ public class Monitor extends Service {
             if(wasWaiting){h.removeCallbacks(check);waiting=false;release();}
             if(!wireless(i))mark(false);
             if(searching()){
-                if(prefs(this).getInt("phase",0)!=0)phase(0,0,"일반 무선 충전 대기 중");
+                if(prefs(this).getInt("phase",0)!=0)phase(0,0,"wait");
             }
             if(wasWaiting)notifyUi();
         }else if(worker!=null && (!used||searching()) && !waiting && permitted()){
-            if(searching())phase(1,0,"일반 충전 확인 중");
+            if(searching())phase(1,0,"confirm");
             waiting=true;liveClock=SystemClock.elapsedRealtime();lock.acquire(30000);h.postDelayed(check,6000);
             notifyUi();
         }
@@ -208,12 +208,12 @@ public class Monitor extends Service {
             Shizuku.addBinderReceivedListenerSticky(ready);
         }else ready.onBinderReceived();
         if(intent!=null && SEARCH.equals(intent.getAction())){
-            if(cycling)progress("충전 재시작이 끝난 뒤 다시 눌러 주세요");
+            if(cycling)progress("err_busy");
             else if(android.provider.Settings.System.getInt(getContentResolver(),"wireless_fast_charging",0)!=1)
-                result("휴대폰 설정에서 고속 무선충전을 먼저 켜 주세요");
+                result("err_fast_off");
             else{
                 h.removeCallbacks(check);waiting=false;release();
-                phase(0,0,"일반 무선 충전 대기 중");
+                phase(0,0,"wait");
                 prefs(this).edit().putBoolean("scan",true).apply();
                 evaluate(battery());
             }

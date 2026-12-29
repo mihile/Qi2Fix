@@ -11,6 +11,7 @@ final class SecondsBar extends SeekBar {
     private final Path tip=new Path();
     private final float dp;
     private final int blue, orange, muted, rangeInk;
+    private final String minLabel, maxLabel, foundLabel, defaultLabel, default10Label;
     private int found;
     private final String[] labels=new String[13];
 
@@ -21,6 +22,11 @@ final class SecondsBar extends SeekBar {
         orange=night?0xffffad60:0xffc45508;
         muted=night?0xff9ba3b2:0xff5c6575;
         rangeInk=night?0xff767f90:0xff7e8796;
+        minLabel=c.getString(R.string.bar_min);
+        maxLabel=c.getString(R.string.bar_max);
+        foundLabel=c.getString(R.string.legend_found);
+        defaultLabel=c.getString(R.string.legend_default);
+        default10Label=c.getString(R.string.legend_default_10);
         setMin(1);
         setMax(12);
         setLayoutDirection(LAYOUT_DIRECTION_LTR);
@@ -34,7 +40,9 @@ final class SecondsBar extends SeekBar {
 
     void setFound(int n){
         found=n;
-        setContentDescription("충전 일시정지 시간, 기본 10초"+(n>0?", 탐색 결과 "+n+"초":""));
+        setContentDescription(n>0
+            ?getContext().getString(R.string.bar_cd_with_found, n)
+            :getContext().getString(R.string.bar_cd_base));
         invalidate();
     }
 
@@ -125,23 +133,21 @@ final class SecondsBar extends SeekBar {
         p.setColor(rangeInk);
         float textBaseline=bottomY-(p.ascent()+p.descent())*0.5f;
         p.setTextAlign(Paint.Align.LEFT);
-        c.drawText("1초", left-2f, textBaseline, p);
+        c.drawText(minLabel, left-2f, textBaseline, p);
         p.setTextAlign(Paint.Align.RIGHT);
-        c.drawText("12초", w-right+2f, textBaseline, p);
+        c.drawText(maxLabel, w-right+2f, textBaseline, p);
 
-        // Centered legend in the spacious middle between 1초 and 12초
+        // Centered legend in the spacious middle between min and max
         p.setTextSize(12f);
         if(found>0){
-            String t1="탐색 결과", t2="기본값";
             float gap=14f;
-            float totalW=(11f+p.measureText(t1)) + gap + (11f+p.measureText(t2));
+            float totalW=(11f+p.measureText(foundLabel)) + gap + (11f+p.measureText(defaultLabel));
             float startX=(w-totalW)*0.5f;
-            float after=drawLegendItem(c, startX, bottomY, orange, t1);
-            drawLegendItem(c, after+gap, bottomY, blue, t2);
+            float after=drawLegendItem(c, startX, bottomY, orange, foundLabel);
+            drawLegendItem(c, after+gap, bottomY, blue, defaultLabel);
         }else{
-            String t="기본값 10초";
-            float totalW=11f+p.measureText(t);
-            drawLegendItem(c, (w-totalW)*0.5f, bottomY, blue, t);
+            float totalW=11f+p.measureText(default10Label);
+            drawLegendItem(c, (w-totalW)*0.5f, bottomY, blue, default10Label);
         }
 
         c.restore();

@@ -63,14 +63,14 @@ public class Main extends Activity {
             Intent launch=getPackageManager().getLaunchIntentForPackage("moe.shizuku.privileged.api");
             if(launch==null){
                 resumeEnable=false;
-                Toast.makeText(this,"Shizuku 앱을 먼저 설치해 주세요.",Toast.LENGTH_LONG).show();
+                Toast.makeText(this,R.string.toast_install_shizuku,Toast.LENGTH_LONG).show();
                 return;
             }
             openedManager=true;
             try{startActivity(launch);}
             catch(ActivityNotFoundException|SecurityException e){
                 resumeEnable=false;
-                Toast.makeText(this,"Shizuku 앱을 열 수 없어요.",Toast.LENGTH_LONG).show();
+                Toast.makeText(this,R.string.toast_open_shizuku_fail,Toast.LENGTH_LONG).show();
             }
         }
     };
@@ -155,7 +155,7 @@ public class Main extends Activity {
         card.addView(header, new LinearLayout.LayoutParams(-1,-2));
 
         TextView label=text(17, dark?0xfff5f6fa:0xff15171c);
-        label.setText("충전 일시정지 시간");
+        label.setText(R.string.delay_title);
         label.setTypeface(Typeface.DEFAULT_BOLD);
         header.addView(label, new LinearLayout.LayoutParams(0, -2, 1f));
 
@@ -165,7 +165,7 @@ public class Main extends Activity {
 
         delayHint=text(13, dark?0xff9ba3b2:0xff5c6575);
         delayHint.setLineSpacing(dp(2), 1f);
-        delayHint.setText("고속 충전 재연결을 위해 충전을 멈춰두는 시간이에요");
+        delayHint.setText(R.string.delay_hint_idle);
         LinearLayout.LayoutParams hlp=new LinearLayout.LayoutParams(-1,-2);
         hlp.topMargin=dp(5);
         card.addView(delayHint, hlp);
@@ -215,8 +215,9 @@ public class Main extends Activity {
         shape.setColor(bgColor);
         scan.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), shape, null));
         scan.setTextColor(textColor);
-        scan.setText(active?"탐색 중지":"내 충전기 최적 시간 찾기");
-        scan.setContentDescription(active?"탐색 중지":"내 충전기 최적 시간 찾기");
+        int textRes=active?R.string.btn_scan_stop:R.string.btn_scan_start;
+        scan.setText(textRes);
+        scan.setContentDescription(getString(textRes));
     }
 
     void updateDelayReadout(int n, SharedPreferences pref){
@@ -224,13 +225,31 @@ public class Main extends Activity {
         int phase=pref.getInt("phase",0);
         int found=pref.getInt("found",0);
         if(active && phase==2){
-            delayValue.setText(n+"초 테스트");
+            delayValue.setText(getString(R.string.sec_testing, n));
             delayValue.setTextColor(delay.orangeColor());
         }else{
-            delayValue.setText(n+"초");
+            delayValue.setText(getString(R.string.sec_value, n));
             if(found>0 && n==found)delayValue.setTextColor(delay.orangeColor());
             else if(n==10)delayValue.setTextColor(delay.blueColor());
             else delayValue.setTextColor(dark?0xfff5f6fa:0xff15171c);
+        }
+    }
+
+    String localizeResult(String code){
+        if(code==null || code.isEmpty() || code.equals("wait") || code.equals("confirm")
+            || code.equals("pausing") || code.equals("fast") || code.equals("checking"))return "";
+        if(code.startsWith("ok:")){
+            try{return getString(R.string.toast_scan_found, Integer.parseInt(code.substring(3)));}
+            catch(Exception ignored){return "";}
+        }
+        switch(code){
+            case "err_start": return getString(R.string.toast_cycle_start_fail);
+            case "err_disconnected": return getString(R.string.toast_scan_disconnected);
+            case "err_unplugged": return getString(R.string.toast_scan_unplugged);
+            case "err_not_found": return getString(R.string.toast_scan_not_found);
+            case "err_busy": return getString(R.string.toast_scan_busy);
+            case "err_fast_off": return getString(R.string.toast_fast_setting_off);
+            default: return "";
         }
     }
 
@@ -248,15 +267,15 @@ public class Main extends Activity {
 
         if(!on){
             dial.setVisualState(ScanDial.OFF, false, 0, 0);
-            heroStatus.setText("자동 전환 꺼짐");
-            heroSub.setText("켜두면 일반 충전으로 잡힐 때 고속으로 다시 연결해요");
+            heroStatus.setText(R.string.status_off_title);
+            heroSub.setText(R.string.status_off_sub);
             return;
         }
 
         if(!allowed){
             dial.setVisualState(ScanDial.MUTED, false, 0, 0);
-            heroStatus.setText("Shizuku 연결 필요");
-            heroSub.setText("Shizuku가 실행 중이어야 무선충전을 다시 연결할 수 있어요");
+            heroStatus.setText(R.string.status_shizuku_title);
+            heroSub.setText(R.string.status_shizuku_sub);
             return;
         }
 
@@ -268,30 +287,29 @@ public class Main extends Activity {
             boolean fast=p.getBoolean("fast",false);
             if(phase==0){
                 dial.setVisualState(ScanDial.IDLE, false, 0, 0);
-                heroStatus.setText("일반 무선충전 대기 중");
-                heroSub.setText(fastNow
-                    ?"충전기 전원을 뺐다 다시 연결해 일반 충전으로 시작해 주세요"
-                    :"충전기에 올리면 1초부터 차례로 테스트해 최적 시간을 찾아요");
+                heroStatus.setText(R.string.scan_wait_title);
+                heroSub.setText(fastNow?R.string.scan_wait_sub_fast:R.string.scan_wait_sub_idle);
             }else if(phase==1){
-                long left=Math.max(0, clock+6000L-now);
+                int leftSec=(int)((Math.max(0, clock+6000L-now)+999)/1000);
                 dial.setVisualState(ScanDial.DETECT, true, clock, 6000L);
-                heroStatus.setText("일반 충전 확인 중 · "+((left+999)/1000)+"초");
-                heroSub.setText("고속으로 저절로 안 바뀌면 1초부터 테스트를 시작해요");
+                heroStatus.setText(getString(R.string.scan_confirm_title, leftSec));
+                heroSub.setText(R.string.scan_confirm_sub);
             }else{
                 long dur=step*1000L;
                 long left=clock+dur-now;
                 if(!attached && left>0){
+                    int leftSec=(int)((left+999)/1000);
                     dial.setVisualState(ScanDial.PAUSE, true, clock, dur);
-                    heroStatus.setText(step+"초 테스트 · "+((left+999)/1000)+"초 일시정지");
-                    heroSub.setText(step+"초 쉬었다 다시 연결해 고속 전환이 되는지 시험 중이에요");
+                    heroStatus.setText(getString(R.string.scan_pause_title, step, leftSec));
+                    heroSub.setText(getString(R.string.scan_pause_sub, step));
                 }else if(attached && fast){
                     dial.setVisualState(ScanDial.FAST, false, 0, 0);
-                    heroStatus.setText(step+"초 테스트 · 고속 충전 감지됨");
-                    heroSub.setText("고속 무선충전이 안정적으로 유지되는지 확인하고 있어요");
+                    heroStatus.setText(getString(R.string.scan_fast_title, step));
+                    heroSub.setText(R.string.scan_fast_sub);
                 }else{
                     dial.setVisualState(ScanDial.DETECT, false, 0, 0);
-                    heroStatus.setText(step+"초 테스트 · 고속 전환 확인 중");
-                    heroSub.setText("다시 연결된 뒤 고속 무선충전으로 바뀌는지 확인하고 있어요");
+                    heroStatus.setText(getString(R.string.scan_check_title, step));
+                    heroSub.setText(R.string.scan_check_sub);
                 }
             }
             return;
@@ -302,29 +320,30 @@ public class Main extends Activity {
             long dur=Math.max(1, m.seconds)*1000L;
             long left=m.liveClock+dur-now;
             if(!m.returned && left>0){
+                int leftSec=(int)((left+999)/1000);
                 dial.setVisualState(ScanDial.PAUSE, true, m.liveClock, dur);
-                heroStatus.setText("충전 일시정지 중 · "+((left+999)/1000)+"초");
-                heroSub.setText("잠시 멈췄다가 고속 무선충전으로 다시 연결해요");
+                heroStatus.setText(getString(R.string.status_pausing_title, leftSec));
+                heroSub.setText(R.string.status_pausing_sub);
             }else{
                 dial.setVisualState(ScanDial.DETECT, false, 0, 0);
-                heroStatus.setText("고속 충전 다시 연결 중");
-                heroSub.setText("고속 무선충전으로 전환되는지 확인하고 있어요");
+                heroStatus.setText(R.string.status_reconnecting_title);
+                heroSub.setText(R.string.status_reconnecting_sub);
             }
             return;
         }
 
         if(m!=null && m.waiting){
-            long left=Math.max(0, m.liveClock+6000L-now);
+            int leftSec=(int)((Math.max(0, m.liveClock+6000L-now)+999)/1000);
             dial.setVisualState(ScanDial.DETECT, true, m.liveClock, 6000L);
-            heroStatus.setText("일반 충전 감지 · "+((left+999)/1000)+"초 후 재시도");
-            heroSub.setText("고속 충전으로 저절로 바뀌는지 잠시 확인하고 있어요");
+            heroStatus.setText(getString(R.string.status_waiting_title, leftSec));
+            heroSub.setText(R.string.status_waiting_sub);
             return;
         }
 
         if(fastNow){
             dial.setVisualState(ScanDial.FAST, false, 0, 0);
-            heroStatus.setText("Qi2 고속 무선충전 중");
-            heroSub.setText("고속 무선충전이 정상적으로 유지되고 있어요");
+            heroStatus.setText(R.string.status_fast_title);
+            heroSub.setText(R.string.status_fast_sub);
             return;
         }
 
@@ -332,23 +351,23 @@ public class Main extends Activity {
             boolean fastSetting=Settings.System.getInt(getContentResolver(),"wireless_fast_charging",0)==1;
             if(!fastSetting){
                 dial.setVisualState(ScanDial.MUTED, false, 0, 0);
-                heroStatus.setText("고속 무선충전 설정 꺼짐");
-                heroSub.setText("휴대폰 배터리 설정에서 고속 무선충전을 켜 주세요");
+                heroStatus.setText(R.string.status_fast_setting_off_title);
+                heroSub.setText(R.string.status_fast_setting_off_sub);
             }else if(p.getBoolean("used",false)){
                 dial.setVisualState(ScanDial.MUTED, false, 0, 0);
-                heroStatus.setText("일반 무선충전 유지 중");
-                heroSub.setText("이번 연결에서 한 번 재시도해 추가 중단 없이 유지해요");
+                heroStatus.setText(R.string.status_normal_used_title);
+                heroSub.setText(R.string.status_normal_used_sub);
             }else{
                 dial.setVisualState(ScanDial.DETECT, false, 0, 0);
-                heroStatus.setText("일반 무선충전 감지됨");
-                heroSub.setText("잠시 후 고속 무선충전으로 다시 연결을 시도해요");
+                heroStatus.setText(R.string.status_normal_detected_title);
+                heroSub.setText(R.string.status_normal_detected_sub);
             }
             return;
         }
 
         dial.setVisualState(ScanDial.IDLE, false, 0, 0);
-        heroStatus.setText("무선충전 대기 중");
-        heroSub.setText("일반 충전으로 잡히면 "+savedSec+"초 쉬었다 고속으로 다시 연결해요");
+        heroStatus.setText(R.string.status_idle_title);
+        heroSub.setText(getString(R.string.status_idle_sub, savedSec));
     }
 
     void refreshDelay(){
@@ -361,20 +380,18 @@ public class Main extends Activity {
         delay.setFound(pref.getInt("found",0));
         updateDelayReadout(shown, pref);
 
-        delayHint.setText(active
-            ?"1초부터 늘려가며 고속 충전이 되는 최소 시간을 찾고 있어요"
-            :"고속 충전 재연결을 위해 충전을 멈춰두는 시간이에요");
+        delayHint.setText(active?R.string.delay_hint_scan:R.string.delay_hint_idle);
 
         styleScanButton(active);
         scan.setEnabled(Monitor.enabled(this));
         scan.setAlpha(scan.isEnabled()?1f:0.45f);
 
         if(!active){
-            String msg=pref.getString("result","");
-            if(!msg.isEmpty()){
+            String code=pref.getString("result","");
+            if(!code.isEmpty()){
                 pref.edit().remove("result").apply();
-                if(!msg.equals("일반 무선 충전 대기 중"))
-                    Toast.makeText(this,msg,Toast.LENGTH_SHORT).show();
+                String msg=localizeResult(code);
+                if(!msg.isEmpty())Toast.makeText(this,msg,Toast.LENGTH_SHORT).show();
             }
         }
         ui.removeCallbacks(tick);
@@ -385,10 +402,10 @@ public class Main extends Activity {
         boolean on=Monitor.prefs(this).getBoolean("on",false);
         boolean ready=Monitor.allowed();
         toggle.setChecked(on);
-        String status=on?"사용 중":"사용 안 함";
-        String sub=on
-            ?(ready?"고속 무선충전 자동 전환 · Shizuku 연결됨":"Shizuku 실행 필요 · 앱을 먼저 켜 주세요")
-            :"고속 무선충전 자동 전환 · Shizuku 필요";
+        String status=getString(on?R.string.switch_on:R.string.switch_off);
+        String sub=getString(on
+            ?(ready?R.string.switch_sub_connected:R.string.switch_sub_shizuku_wait)
+            :R.string.switch_sub_off);
         SpannableString label=new SpannableString(status+"\n"+sub);
         int subStart=status.length()+1;
         int flags=Spanned.SPAN_EXCLUSIVE_EXCLUSIVE;
@@ -460,7 +477,7 @@ public class Main extends Activity {
             }catch(Exception e){
                 android.util.Log.e("QiAuto","Cannot start",e);
                 Monitor.prefs(this).edit().putBoolean("on",false).putBoolean("scan",false).remove("result").commit();
-                Toast.makeText(this,"무선 충전 제어 권한을 확인해 주세요.",Toast.LENGTH_LONG).show();
+                Toast.makeText(this,R.string.toast_perm_check,Toast.LENGTH_LONG).show();
             }
             refresh();
         });

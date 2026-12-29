@@ -50,6 +50,7 @@ Short disconnects (`1–7s`) consistently returned to standard wireless charging
 - **Safe Restore-First Design**: Schedules the receiver re-enable command on-device *before* pausing the receiver, ensuring wireless charging is restored even if the app is killed mid-cycle.
 - **Built-in Optimal Time Finder (1–12s)**: Tests from `1s` upward until Qi2 fast wireless charging holds, saves the shortest working duration, and marks both your discovered result and the `10s` default on the slider.
 - **Live Qi2 Ring Status UI**: Always-visible One UI-styled Qi2 coil animation that reflects real-time wireless charging and recovery states.
+- **Automatic Localization**: Displays Korean on Korean-locale devices and English everywhere else (with Android 13+ per-app language support).
 - **Ultra-Low Battery & Zero Network Access**:
   - Does **not** request `INTERNET` permission.
   - Near-zero screen-off background drain (`~0.0008 mAh` in doze, `0%` idle CPU, no persistent wakelocks).
@@ -80,7 +81,7 @@ Short disconnects (`1–7s`) consistently returned to standard wireless charging
 3. Open **Qi2Fix** and turn the main switch **ON**.
    - If Shizuku is not running, Qi2Fix opens the Shizuku app automatically.
    - When prompted, grant Shizuku permission (`Allow all the time`).
-4. *(Optional)* Tap **내 충전기 최적 시간 찾기 (Find optimal time)** and place your phone on your charger in standard wireless charging mode to automatically find the shortest working pause duration between 1s and 12s.
+4. *(Optional)* Tap **Find best time for charger** and place your phone on your charger in standard wireless charging mode to automatically find the shortest working pause duration between 1s and 12s.
 
 ---
 

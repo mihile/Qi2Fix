@@ -1,0 +1,67 @@
+<resources>
+    <string name="switch_on">On</string>
+    <string name="switch_off">Off</string>
+    <string name="switch_sub_connected">Auto fast-charge switch · Shizuku connected</string>
+    <string name="switch_sub_shizuku_wait">Start Shizuku first · Waiting to connect</string>
+    <string name="switch_sub_off">Auto fast-charge switch · Shizuku required</string>
+
+    <string name="status_off_title">Auto switch off</string>
+    <string name="status_off_sub">Turn on to automatically retry fast wireless charging</string>
+    <string name="status_shizuku_title">Shizuku connection needed</string>
+    <string name="status_shizuku_sub">Shizuku must be running to reconnect wireless charging</string>
+    <string name="status_idle_title">Waiting for wireless charge</string>
+    <string name="status_idle_sub">Pauses %1$ds to retry fast charging if stuck on standard</string>
+    <string name="status_fast_title">Qi2 fast wireless charging</string>
+    <string name="status_fast_sub">Fast wireless charging is active and stable</string>
+    <string name="status_fast_setting_off_title">Fast wireless charging is off</string>
+    <string name="status_fast_setting_off_sub">Enable Fast wireless charging in phone battery settings</string>
+    <string name="status_normal_used_title">Standard wireless charging</string>
+    <string name="status_normal_used_sub">Already retried once for this placement</string>
+    <string name="status_normal_detected_title">Standard charging detected</string>
+    <string name="status_normal_detected_sub">Preparing to reconnect for fast wireless charging</string>
+    <string name="status_waiting_title">Standard charge · Retry in %1$ds</string>
+    <string name="status_waiting_sub">Checking if it switches to fast charging on its own</string>
+    <string name="status_pausing_title">Pausing charge · %1$ds</string>
+    <string name="status_pausing_sub">Briefly pausing before reconnecting at fast speed</string>
+    <string name="status_reconnecting_title">Reconnecting fast charge</string>
+    <string name="status_reconnecting_sub">Checking if fast wireless charging engages</string>
+
+    <string name="scan_wait_title">Waiting for standard charge</string>
+    <string name="scan_wait_sub_fast">Unplug and replug the charger to start in standard mode</string>
+    <string name="scan_wait_sub_idle">Place on charger to test from 1s upward for the best time</string>
+    <string name="scan_confirm_title">Confirming standard charge · %1$ds</string>
+    <string name="scan_confirm_sub">Starting 1s test if fast charging does not kick in</string>
+    <string name="scan_pause_title">Testing %1$ds · Pausing %2$ds</string>
+    <string name="scan_pause_sub">Testing if a %1$ds pause triggers fast wireless charging</string>
+    <string name="scan_fast_title">Testing %1$ds · Fast charge detected</string>
+    <string name="scan_fast_sub">Verifying that fast wireless charging stays stable</string>
+    <string name="scan_check_title">Testing %1$ds · Checking speed</string>
+    <string name="scan_check_sub">Checking if wireless charging switches to fast mode</string>
+
+    <string name="delay_title">Charge pause duration</string>
+    <string name="delay_hint_idle">Pause duration before retrying fast charge</string>
+    <string name="delay_hint_scan">Testing from 1s up to find the shortest working pause</string>
+    <string name="sec_value">%1$ds</string>
+    <string name="sec_testing">Testing %1$ds</string>
+    <string name="bar_min">1s</string>
+    <string name="bar_max">12s</string>
+    <string name="legend_found">Found</string>
+    <string name="legend_default">Default</string>
+    <string name="legend_default_10">Default 10s</string>
+    <string name="bar_cd_base">Charge pause duration, default 10 seconds</string>
+    <string name="bar_cd_with_found">Charge pause duration, default 10 seconds, found %1$d seconds</string>
+
+    <string name="btn_scan_start">Find best time for charger</string>
+    <string name="btn_scan_stop">Stop search</string>
+
+    <string name="toast_install_shizuku">Please install the Shizuku app first.</string>
+    <string name="toast_open_shizuku_fail">Unable to open the Shizuku app.</string>
+    <string name="toast_perm_check">Please check wireless charging control permissions.</string>
+    <string name="toast_cycle_start_fail">Could not start charging restart.</string>
+    <string name="toast_scan_disconnected">Charger disconnected; search stopped.</string>
+    <string name="toast_scan_unplugged">Charger was disconnected.</string>
+    <string name="toast_scan_found">Fast charging confirmed at %1$ds.</string>
+    <string name="toast_scan_not_found">Fast charging was not confirmed up to 12s.</string>
+    <string name="toast_scan_busy">Please wait until the current restart finishes.</string>
+    <string name="toast_fast_setting_off">Enable Fast wireless charging in phone settings first.</string>
+</resources>
