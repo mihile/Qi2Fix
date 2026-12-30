@@ -62,8 +62,7 @@
     <string name="sec_testing">%1$d초 테스트</string>
     <string name="bar_min">1초</string>
     <string name="bar_max">12초</string>
-    <string name="bar_drag_start">탐색 %1$d초~</string>
-    <string name="legend_scan_start">탐색 시작 %1$d초</string>
+    <string name="bar_drag_start">%1$d초~</string>
     <string name="legend_found">찾은 값</string>
     <string name="legend_default">기본값</string>
     <string name="bar_cd_range">탐색 시작 %1$d초, 충전 일시정지 시간 %2$d초, 기본 10초</string>

@@ -62,8 +62,7 @@
     <string name="sec_testing">Testing %1$ds</string>
     <string name="bar_min">1s</string>
     <string name="bar_max">12s</string>
-    <string name="bar_drag_start">Scan %1$ds–</string>
-    <string name="legend_scan_start">Scan start %1$ds</string>
+    <string name="bar_drag_start">%1$ds–</string>
     <string name="legend_found">Found</string>
     <string name="legend_default">Default</string>
     <string name="bar_cd_range">Scan start %1$d seconds, pause duration %2$d seconds, default 10 seconds</string>
