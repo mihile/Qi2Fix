@@ -117,7 +117,7 @@ public class Monitor extends Service {
         waiting=false;
         if(!permitted()||!normal(battery())||(used&&!searching())){release();return;}
         test=searching();
-        seconds=test?Math.max(1,Math.min(12,prefs(this).getInt("scan_start",1))):prefs(this).getInt("seconds",10);
+        seconds=test?Math.max(1,Math.min(12,prefs(this).getInt("scan_start",8))):prefs(this).getInt("seconds",10);
         beginCycle();
     };
     void beginCycle(){
@@ -212,7 +212,7 @@ public class Monitor extends Service {
             else if(android.provider.Settings.System.getInt(getContentResolver(),"wireless_fast_charging",0)!=1)
                 result("err_fast_off");
             else{
-                int startSec=Math.max(1,Math.min(12,intent.getIntExtra(EXTRA_START,1)));
+                int startSec=Math.max(1,Math.min(12,intent.getIntExtra(EXTRA_START,prefs(this).getInt("scan_start",8))));
                 h.removeCallbacks(check);waiting=false;release();
                 phase(0,0,"wait");
                 prefs(this).edit().putInt("scan_start",startSec).putBoolean("scan",true).apply();

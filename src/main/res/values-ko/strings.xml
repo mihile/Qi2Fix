@@ -45,14 +45,13 @@
     <string name="sec_testing">%1$d초 테스트</string>
     <string name="bar_min">1초</string>
     <string name="bar_max">12초</string>
-    <string name="legend_found">탐색 결과</string>
-    <string name="legend_default">기본값</string>
-    <string name="legend_default_10">기본값 10초</string>
-    <string name="bar_cd_base">충전 일시정지 시간, 기본 10초</string>
-    <string name="bar_cd_with_found">충전 일시정지 시간, 기본 10초, 탐색 결과 %1$d초</string>
+    <string name="legend_start">시작 %1$d초</string>
+    <string name="legend_found_short">탐색</string>
+    <string name="legend_default_short">기본</string>
+    <string name="bar_cd_range">탐색 시작 %1$d초, 충전 일시정지 시간 %2$d초, 기본 10초</string>
+    <string name="bar_cd_range_found">탐색 시작 %1$d초, 충전 일시정지 시간 %2$d초, 기본 10초, 탐색 결과 %3$d초</string>
 
-    <string name="btn_scan_from_8">8~12초 자동 탐색</string>
-    <string name="btn_scan_from_1">1~12초 자동 탐색</string>
+    <string name="btn_scan_range">자동 탐색 (%1$d~12초)</string>
     <string name="btn_scan_stop">탐색 중지</string>
 
     <string name="toast_install_shizuku">Shizuku 앱을 먼저 설치해 주세요.</string>

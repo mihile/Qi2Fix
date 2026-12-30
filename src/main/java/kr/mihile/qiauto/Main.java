@@ -21,15 +21,14 @@ import rikka.shizuku.Shizuku;
 public class Main extends Activity {
     Switch toggle;
     SecondsBar delay;
-    Button scan8, scan1, scanStop;
-    LinearLayout scanIdleRow;
+    Button scan;
     ScanDial dial;
     TextView heroStatus, heroSub, delayValue, delayHint;
 
     boolean dark;
     boolean resumeEnable, openedManager, resumed;
     int plugged, online=-1, batteryStatus;
-    Boolean lastToggleOn;
+    Boolean lastToggleOn, lastScanActive;
 
     final Handler ui=new Handler(Looper.getMainLooper());
 
@@ -172,76 +171,64 @@ public class Main extends Activity {
         card.addView(delayHint, hlp);
 
         delay=new SecondsBar(this, dark);
-        delay.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){
-            public void onProgressChanged(SeekBar bar, int n, boolean user){
-                if(user){
-                    Monitor.prefs(Main.this).edit().putInt("seconds",n).remove("result").apply();
-                }
-                updateDelayReadout(n, Monitor.prefs(Main.this));
+        delay.setOnChangeListener((startSec, delaySec, user)->{
+            if(user){
+                Monitor.prefs(Main.this).edit()
+                    .putInt("scan_start", startSec)
+                    .putInt("seconds", delaySec)
+                    .remove("result").apply();
             }
-            public void onStartTrackingTouch(SeekBar b){}
-            public void onStopTrackingTouch(SeekBar b){}
+            updateDelayReadout(delaySec, Monitor.prefs(Main.this));
+            updateScanLabel(Monitor.prefs(Main.this));
         });
         LinearLayout.LayoutParams barLp=new LinearLayout.LayoutParams(-1,-2);
         barLp.topMargin=dp(8);
         card.addView(delay, barLp);
 
-        scanIdleRow=new LinearLayout(this);
-        scanIdleRow.setOrientation(LinearLayout.HORIZONTAL);
-        LinearLayout.LayoutParams rowLp=new LinearLayout.LayoutParams(-1, dp(48));
-        rowLp.topMargin=dp(10);
-        card.addView(scanIdleRow, rowLp);
-
-        scan8=pillButton(R.string.btn_scan_from_8,
-            dark?0xff1e3252:0xffe5eeff, dark?0xff90bdff:0xff1a5ed6, 0x224589ff);
-        LinearLayout.LayoutParams b8Lp=new LinearLayout.LayoutParams(0, -1, 1f);
-        b8Lp.rightMargin=dp(5);
-        scanIdleRow.addView(scan8, b8Lp);
-
-        scan1=pillButton(R.string.btn_scan_from_1,
-            dark?0xff26272c:0xffeff1f5, dark?0xffd0d6e2:0xff3d4554, 0x1a8899aa);
-        LinearLayout.LayoutParams b1Lp=new LinearLayout.LayoutParams(0, -1, 1f);
-        b1Lp.leftMargin=dp(5);
-        scanIdleRow.addView(scan1, b1Lp);
-
-        scanStop=pillButton(R.string.btn_scan_stop,
-            dark?0xff3b1e24:0xfffde8eb, dark?0xffff8c97:0xffc62839, 0x26ff6b7a);
-        LinearLayout.LayoutParams stopLp=new LinearLayout.LayoutParams(-1, dp(48));
-        stopLp.topMargin=dp(10);
-        card.addView(scanStop, stopLp);
-
-        scan8.setOnClickListener(v->startScan(8));
-        scan1.setOnClickListener(v->startScan(1));
-        scanStop.setOnClickListener(v->startForegroundService(new Intent(this,Monitor.class).setAction(Monitor.CANCEL)));
+        scan=new Button(this);
+        scan.setAllCaps(false);
+        scan.setTextSize(15);
+        scan.setTypeface(Typeface.DEFAULT_BOLD);
+        scan.setStateListAnimator(null);
+        LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(-1, dp(48));
+        bp.topMargin=dp(10);
+        card.addView(scan, bp);
+        scan.setOnClickListener(v->{
+            SharedPreferences pref=Monitor.prefs(this);
+            boolean active=pref.getBoolean("scan",false);
+            if(!active && !Monitor.allowed()){
+                if(!Shizuku.pingBinder()){openedManager=false;checkManager.run();}
+                else Shizuku.requestPermission(12);
+                return;
+            }
+            Intent intent=new Intent(this,Monitor.class).setAction(active?Monitor.CANCEL:Monitor.SEARCH);
+            if(!active)intent.putExtra(Monitor.EXTRA_START, delay.getStartSec());
+            startForegroundService(intent);
+        });
     }
 
-    Button pillButton(int textRes, int bgColor, int textColor, int ripple){
-        Button b=new Button(this);
-        b.setAllCaps(false);
-        b.setTextSize(14);
-        b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setStateListAnimator(null);
-        b.setPadding(dp(8),0,dp(8),0);
-        b.setSingleLine(true);
-        GradientDrawable shape=new GradientDrawable();
-        shape.setCornerRadius(dp(24));
-        shape.setColor(bgColor);
-        b.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), shape, null));
-        b.setTextColor(textColor);
-        b.setText(textRes);
-        b.setContentDescription(getString(textRes));
-        return b;
-    }
-
-    void startScan(int startSeconds){
-        if(!Monitor.allowed()){
-            if(!Shizuku.pingBinder()){openedManager=false;checkManager.run();}
-            else Shizuku.requestPermission(12);
-            return;
+    void styleScanButton(boolean active){
+        if(lastScanActive==null || lastScanActive!=active){
+            lastScanActive=active;
+            int bgColor=active?(dark?0xff3b1e24:0xfffde8eb):(dark?0xff1e3252:0xffe5eeff);
+            int textColor=active?(dark?0xffff8c97:0xffc62839):(dark?0xff90bdff:0xff1a5ed6);
+            int ripple=active?0x26ff6b7a:0x224589ff;
+            GradientDrawable shape=new GradientDrawable();
+            shape.setCornerRadius(dp(24));
+            shape.setColor(bgColor);
+            scan.setBackground(new RippleDrawable(ColorStateList.valueOf(ripple), shape, null));
+            scan.setTextColor(textColor);
         }
-        startForegroundService(new Intent(this,Monitor.class)
-            .setAction(Monitor.SEARCH)
-            .putExtra(Monitor.EXTRA_START, startSeconds));
+        updateScanLabel(Monitor.prefs(this));
+    }
+
+    void updateScanLabel(SharedPreferences pref){
+        boolean active=pref.getBoolean("scan",false);
+        String label=active
+            ?getString(R.string.btn_scan_stop)
+            :getString(R.string.btn_scan_range, delay.getStartSec());
+        scan.setText(label);
+        scan.setContentDescription(label);
     }
 
     void updateDelayReadout(int n, SharedPreferences pref){
@@ -305,7 +292,7 @@ public class Main extends Activity {
 
         if(activeScan){
             int phase=p.getInt("phase",0);
-            int startSec=Math.max(1, Math.min(12, p.getInt("scan_start",1)));
+            int startSec=Math.max(1, Math.min(12, p.getInt("scan_start",8)));
             int step=Math.max(1, p.getInt("step",startSec));
             long clock=p.getLong("clock",0);
             boolean attached=p.getBoolean("attached",false);
@@ -401,23 +388,22 @@ public class Main extends Activity {
         SharedPreferences pref=Monitor.prefs(this);
         boolean active=pref.getBoolean("scan",false);
         int n=pref.getInt("seconds",10);
-        int shown=active && pref.getInt("phase",0)==2 ? pref.getInt("step",n) : n;
+        int startSec=Math.max(1, Math.min(n, pref.getInt("scan_start", Math.min(8, n))));
+        boolean testing=active && pref.getInt("phase",0)==2;
+        int step=testing?pref.getInt("step",startSec):0;
         delay.setEnabled(!active);
-        delay.setProgress(shown);
+        delay.setValues(startSec, n);
+        delay.setTestingStep(step);
         delay.setFound(pref.getInt("found",0));
-        updateDelayReadout(shown, pref);
+        updateDelayReadout(testing?step:n, pref);
 
-        int startSec=Math.max(1, Math.min(12, pref.getInt("scan_start",1)));
         delayHint.setText(active
             ?getString(R.string.delay_hint_scan, startSec)
             :getString(R.string.delay_hint_idle));
 
-        boolean enabled=Monitor.enabled(this);
-        scanIdleRow.setVisibility(active?View.GONE:View.VISIBLE);
-        scanStop.setVisibility(active?View.VISIBLE:View.GONE);
-        scan8.setEnabled(enabled); scan8.setAlpha(enabled?1f:0.45f);
-        scan1.setEnabled(enabled); scan1.setAlpha(enabled?1f:0.45f);
-        scanStop.setEnabled(enabled); scanStop.setAlpha(enabled?1f:0.45f);
+        styleScanButton(active);
+        scan.setEnabled(Monitor.enabled(this));
+        scan.setAlpha(scan.isEnabled()?1f:0.45f);
 
         if(!active){
             String code=pref.getString("result","");

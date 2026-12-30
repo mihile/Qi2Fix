@@ -45,14 +45,13 @@
     <string name="sec_testing">Testing %1$ds</string>
     <string name="bar_min">1s</string>
     <string name="bar_max">12s</string>
-    <string name="legend_found">Found</string>
-    <string name="legend_default">Default</string>
-    <string name="legend_default_10">Default 10s</string>
-    <string name="bar_cd_base">Charge pause duration, default 10 seconds</string>
-    <string name="bar_cd_with_found">Charge pause duration, default 10 seconds, found %1$d seconds</string>
+    <string name="legend_start">Start %1$ds</string>
+    <string name="legend_found_short">Found</string>
+    <string name="legend_default_short">Default</string>
+    <string name="bar_cd_range">Scan start %1$d seconds, pause duration %2$d seconds, default 10 seconds</string>
+    <string name="bar_cd_range_found">Scan start %1$d seconds, pause duration %2$d seconds, default 10 seconds, found %3$d seconds</string>
 
-    <string name="btn_scan_from_8">Scan 8–12s</string>
-    <string name="btn_scan_from_1">Scan 1–12s</string>
+    <string name="btn_scan_range">Auto scan (%1$d–12s)</string>
     <string name="btn_scan_stop">Stop search</string>
 
     <string name="toast_install_shizuku">Please install the Shizuku app first.</string>
