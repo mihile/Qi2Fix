@@ -23,11 +23,12 @@ public class Main extends Activity {
     SecondsBar delay;
     Button scan;
     ScanDial dial;
-    TextView heroStatus, heroSub, delayValue, delayHint;
+    TextView heroStatus, heroBanner, heroSub, delayValue, delayHint;
 
     boolean dark;
     boolean resumeEnable, openedManager, resumed;
-    int plugged, online=-1, batteryStatus;
+    int plugged, online=-1, batteryStatus, batteryHealth=BatteryManager.BATTERY_HEALTH_GOOD;
+    int batteryTempTenths, currentEvent, protectionState;
     Boolean lastToggleOn, lastScanActive;
 
     final Handler ui=new Handler(Looper.getMainLooper());
@@ -91,6 +92,35 @@ public class Main extends Activity {
         plugged=i.getIntExtra("plugged",0);
         online=i.getIntExtra("online",-1);
         batteryStatus=i.getIntExtra("status",0);
+        batteryHealth=i.getIntExtra("health", BatteryManager.BATTERY_HEALTH_GOOD);
+        batteryTempTenths=i.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0);
+        currentEvent=i.getIntExtra("current_event", 0);
+        protectionState=i.getIntExtra("protection", 0);
+    }
+
+    int thermalStatus(){
+        PowerManager pm=getSystemService(PowerManager.class);
+        return pm!=null?pm.getCurrentThermalStatus():PowerManager.THERMAL_STATUS_NONE;
+    }
+
+    String formatTemp(){
+        return String.format(java.util.Locale.US, "%.1f°C", batteryTempTenths/10f);
+    }
+
+    void setBanner(String message, boolean alert){
+        if(message==null || message.isEmpty()){
+            heroBanner.setVisibility(View.GONE);
+            return;
+        }
+        heroBanner.setText(message);
+        int bg=alert?(dark?0xff382414:0xffffeedc):(dark?0xff242833:0xffe9edf5);
+        int fg=alert?(dark?0xffffbe7b:0xffa94700):(dark?0xffb6c2d6:0xff445066);
+        GradientDrawable pill=new GradientDrawable();
+        pill.setCornerRadius(dp(14));
+        pill.setColor(bg);
+        heroBanner.setBackground(pill);
+        heroBanner.setTextColor(fg);
+        heroBanner.setVisibility(View.VISIBLE);
     }
 
     int dp(int n){return Math.round(n*getResources().getDisplayMetrics().density);}
@@ -127,11 +157,20 @@ public class Main extends Activity {
         slp.topMargin=dp(2);
         hero.addView(heroStatus, slp);
 
+        heroBanner=text(12, dark?0xffffbe7b:0xffa94700);
+        heroBanner.setTypeface(Typeface.DEFAULT_BOLD);
+        heroBanner.setGravity(Gravity.CENTER);
+        heroBanner.setPadding(dp(12), dp(4), dp(12), dp(4));
+        heroBanner.setVisibility(View.GONE);
+        LinearLayout.LayoutParams blp=new LinearLayout.LayoutParams(-2, -2);
+        blp.topMargin=dp(7);
+        hero.addView(heroBanner, blp);
+
         heroSub=text(13, dark?0xff9ba3b2:0xff5c6575);
         heroSub.setGravity(Gravity.CENTER);
         heroSub.setLineSpacing(dp(2), 1f);
         LinearLayout.LayoutParams subLp=new LinearLayout.LayoutParams(-1, -2);
-        subLp.topMargin=dp(5);
+        subLp.topMargin=dp(6);
         hero.addView(heroSub, subLp);
 
         page.addView(hero, new LinearLayout.LayoutParams(-1, -2));
@@ -276,9 +315,31 @@ public class Main extends Activity {
         int savedSec=p.getInt("seconds",10);
         long now=SystemClock.elapsedRealtime();
 
+        boolean fastSetting=Settings.System.getInt(getContentResolver(),"wireless_fast_charging",0)==1;
+        boolean warmFlag=(currentEvent & 0x20)!=0;
+        boolean coldFlag=(currentEvent & 0x10)!=0;
+        int thermal=thermalStatus();
+        boolean heatLimit=batteryHealth==BatteryManager.BATTERY_HEALTH_OVERHEAT
+            || warmFlag
+            || (wireless && (batteryTempTenths>=391 || thermal>=PowerManager.THERMAL_STATUS_MODERATE));
+        boolean coldLimit=batteryHealth==BatteryManager.BATTERY_HEALTH_COLD || coldFlag;
+        boolean pausedBySystem=wireless && batteryStatus==BatteryManager.BATTERY_STATUS_NOT_CHARGING;
+        boolean fullNow=wireless && batteryStatus==BatteryManager.BATTERY_STATUS_FULL;
+        String tempStr=formatTemp();
+
+        String limitBanner=null;
+        if(wireless){
+            if(!fastSetting) limitBanner=getString(R.string.limit_setting_off);
+            else if(heatLimit) limitBanner=getString(R.string.limit_heat, tempStr);
+            else if(coldLimit) limitBanner=getString(R.string.limit_cold, tempStr);
+            else if(pausedBySystem && protectionState!=0) limitBanner=getString(R.string.limit_battery_protect);
+            else if(pausedBySystem) limitBanner=getString(R.string.limit_paused_system);
+        }
+
         if(!on){
             dial.setVisualState(ScanDial.OFF, false, 0, 0);
             heroStatus.setText(R.string.status_off_title);
+            setBanner(limitBanner, true);
             heroSub.setText(R.string.status_off_sub);
             return;
         }
@@ -286,6 +347,7 @@ public class Main extends Activity {
         if(!allowed){
             dial.setVisualState(ScanDial.MUTED, false, 0, 0);
             heroStatus.setText(R.string.status_shizuku_title);
+            setBanner(limitBanner, true);
             heroSub.setText(R.string.status_shizuku_sub);
             return;
         }
@@ -297,6 +359,7 @@ public class Main extends Activity {
             long clock=p.getLong("clock",0);
             boolean attached=p.getBoolean("attached",false);
             boolean fast=p.getBoolean("fast",false);
+            setBanner(limitBanner, true);
             if(phase==0){
                 dial.setVisualState(ScanDial.IDLE, false, 0, 0);
                 heroStatus.setText(R.string.scan_wait_title);
@@ -331,6 +394,7 @@ public class Main extends Activity {
 
         Monitor m=Monitor.current;
         if(m!=null && m.cycling){
+            setBanner(limitBanner, true);
             long dur=Math.max(1, m.seconds)*1000L;
             long left=m.liveClock+dur-now;
             if(!m.returned && left>0){
@@ -347,6 +411,7 @@ public class Main extends Activity {
         }
 
         if(m!=null && m.waiting){
+            setBanner(limitBanner, true);
             int leftSec=(int)((Math.max(0, m.liveClock+6000L-now)+999)/1000);
             dial.setVisualState(ScanDial.DETECT, true, m.liveClock, 6000L);
             heroStatus.setText(getString(R.string.status_waiting_title, leftSec));
@@ -357,23 +422,60 @@ public class Main extends Activity {
         if(fastNow){
             dial.setVisualState(ScanDial.FAST, false, 0, 0);
             heroStatus.setText(R.string.status_fast_title);
-            heroSub.setText(R.string.status_fast_sub);
+            if(warmFlag || batteryTempTenths>=405 || thermal>=PowerManager.THERMAL_STATUS_MODERATE){
+                setBanner(getString(R.string.limit_heat_warn, tempStr), true);
+                heroSub.setText(R.string.status_fast_hot_sub);
+            }else{
+                setBanner(null, false);
+                heroSub.setText(R.string.status_fast_sub);
+            }
+            return;
+        }
+
+        if(pausedBySystem){
+            dial.setVisualState(ScanDial.MUTED, false, 0, 0);
+            heroStatus.setText(R.string.status_paused_system_title);
+            setBanner(limitBanner, true);
+            if(heatLimit) heroSub.setText(getString(R.string.status_heat_limit_sub, tempStr));
+            else if(coldLimit) heroSub.setText(getString(R.string.status_cold_limit_sub, tempStr));
+            else if(protectionState!=0) heroSub.setText(R.string.status_battery_protect_sub);
+            else heroSub.setText(R.string.status_paused_system_sub);
+            return;
+        }
+
+        if(fullNow){
+            dial.setVisualState(ScanDial.FAST, false, 0, 0);
+            heroStatus.setText(R.string.status_full_title);
+            setBanner(null, false);
+            heroSub.setText(R.string.status_full_sub);
             return;
         }
 
         if(normalNow){
-            boolean fastSetting=Settings.System.getInt(getContentResolver(),"wireless_fast_charging",0)==1;
             if(!fastSetting){
                 dial.setVisualState(ScanDial.MUTED, false, 0, 0);
                 heroStatus.setText(R.string.status_fast_setting_off_title);
+                setBanner(getString(R.string.limit_setting_off), true);
                 heroSub.setText(R.string.status_fast_setting_off_sub);
+            }else if(heatLimit){
+                dial.setVisualState(ScanDial.MUTED, false, 0, 0);
+                heroStatus.setText(R.string.status_heat_limit_title);
+                setBanner(getString(R.string.limit_heat, tempStr), true);
+                heroSub.setText(getString(R.string.status_heat_limit_sub, tempStr));
+            }else if(coldLimit){
+                dial.setVisualState(ScanDial.MUTED, false, 0, 0);
+                heroStatus.setText(R.string.status_cold_limit_title);
+                setBanner(getString(R.string.limit_cold, tempStr), true);
+                heroSub.setText(getString(R.string.status_cold_limit_sub, tempStr));
             }else if(p.getBoolean("used",false)){
                 dial.setVisualState(ScanDial.MUTED, false, 0, 0);
                 heroStatus.setText(R.string.status_normal_used_title);
+                setBanner(null, false);
                 heroSub.setText(R.string.status_normal_used_sub);
             }else{
                 dial.setVisualState(ScanDial.DETECT, false, 0, 0);
                 heroStatus.setText(R.string.status_normal_detected_title);
+                setBanner(null, false);
                 heroSub.setText(R.string.status_normal_detected_sub);
             }
             return;
@@ -381,6 +483,7 @@ public class Main extends Activity {
 
         dial.setVisualState(ScanDial.IDLE, false, 0, 0);
         heroStatus.setText(R.string.status_idle_title);
+        setBanner(null, false);
         heroSub.setText(getString(R.string.status_idle_sub, savedSec));
     }
 

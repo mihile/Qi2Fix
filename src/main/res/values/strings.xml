@@ -13,8 +13,25 @@
     <string name="status_idle_sub">Pauses %1$ds to retry fast charging if stuck on standard</string>
     <string name="status_fast_title">Qi2 fast wireless charging</string>
     <string name="status_fast_sub">Fast wireless charging is active and stable</string>
-    <string name="status_fast_setting_off_title">Fast wireless charging is off</string>
+    <string name="status_fast_hot_sub">Galaxy may temporarily throttle fast charging while warm</string>
+    <string name="status_fast_setting_off_title">Fast wireless charging disabled</string>
     <string name="status_fast_setting_off_sub">Enable Fast wireless charging in phone battery settings</string>
+    <string name="status_heat_limit_title">Fast charge limited by heat</string>
+    <string name="status_heat_limit_sub">Galaxy limits fast wireless charging at %1$s until it cools down</string>
+    <string name="status_cold_limit_title">Fast charge limited by cold</string>
+    <string name="status_cold_limit_sub">Galaxy limits fast wireless charging while battery is cold (%1$s)</string>
+    <string name="status_paused_system_title">Wireless charging paused</string>
+    <string name="status_paused_system_sub">Paused by system charging protection</string>
+    <string name="status_battery_protect_sub">Paused by Galaxy Battery Protection settings</string>
+    <string name="status_full_title">Wireless charge complete</string>
+    <string name="status_full_sub">Battery is fully charged</string>
+
+    <string name="limit_setting_off">Fast wireless charging setting off</string>
+    <string name="limit_heat">Galaxy thermal limit · %1$s</string>
+    <string name="limit_heat_warn">Device warm · %1$s</string>
+    <string name="limit_cold">Galaxy cold protection · %1$s</string>
+    <string name="limit_battery_protect">Galaxy Battery Protection active</string>
+    <string name="limit_paused_system">Charging paused by system</string>
     <string name="status_normal_used_title">Standard wireless charging</string>
     <string name="status_normal_used_sub">Already retried once for this placement</string>
     <string name="status_normal_detected_title">Standard charging detected</string>
@@ -45,9 +62,10 @@
     <string name="sec_testing">Testing %1$ds</string>
     <string name="bar_min">1s</string>
     <string name="bar_max">12s</string>
-    <string name="legend_start">Start %1$ds</string>
-    <string name="legend_found_short">Found</string>
-    <string name="legend_default_short">Default</string>
+    <string name="bar_drag_start">Scan %1$ds–</string>
+    <string name="legend_scan_start">Scan start %1$ds</string>
+    <string name="legend_found">Found</string>
+    <string name="legend_default">Default</string>
     <string name="bar_cd_range">Scan start %1$d seconds, pause duration %2$d seconds, default 10 seconds</string>
     <string name="bar_cd_range_found">Scan start %1$d seconds, pause duration %2$d seconds, default 10 seconds, found %3$d seconds</string>
 

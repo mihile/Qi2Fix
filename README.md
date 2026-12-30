@@ -49,7 +49,7 @@ Short disconnects (`1–7s`) consistently returned to standard wireless charging
 - **One Retry per Attachment**: Runs at most once per charger placement to prevent infinite disconnect loops.
 - **Safe Restore-First Design**: Schedules the receiver re-enable command on-device *before* pausing the receiver, ensuring wireless charging is restored even if the app is killed mid-cycle.
 - **Built-in Optimal Time Finder (Customizable Start → 12s)**: Use the left slider handle (default `8s`) to pick where auto-scan begins (e.g., `8–12s` or `1–12s`), while the right handle sets the active pause duration. Saves the shortest working duration and marks both the found time and `10s` default on the slider.
-- **Live Qi2 Ring Status UI**: Always-visible One UI-styled Qi2 coil animation that reflects real-time wireless charging and recovery states.
+- **Live Qi2 Ring Status & System Restriction Alerts**: Always-visible One UI-styled Qi2 coil animation that reflects real-time wireless charging and recovery states, and surfaces when Galaxy itself restricts or pauses fast wireless charging (e.g., thermal protection with live temperature, cold protection, Battery Protection, or disabled fast wireless charging setting).
 - **Automatic Localization**: Displays Korean on Korean-locale devices and English everywhere else (with Android 13+ per-app language support).
 - **Ultra-Low Battery & Zero Network Access**:
   - Does **not** request `INTERNET` permission.

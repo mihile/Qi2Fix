@@ -5,7 +5,7 @@ import android.graphics.*;
 import android.view.MotionEvent;
 import android.view.View;
 
-/** Dual-handle 1..12s slider: left handle = scan start, right handle = pause duration. */
+/** Dual-handle 1..12s slider: right blue thumb = pause duration, left mint thumb + bracket = auto-scan range. */
 final class SecondsBar extends View {
     interface OnChangeListener {
         void onChange(int startSec, int delaySec, boolean fromUser);
@@ -13,9 +13,10 @@ final class SecondsBar extends View {
 
     private final Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path tip=new Path();
+    private final Path bracket=new Path();
     private final float dp;
     private final boolean night;
-    private final int blue, blueMuted, orange, teal, trackBg, thumbFill, muted, rangeInk;
+    private final int blue, orange, teal, trackBg, thumbFill, muted, rangeInk;
     private final String minLabel, maxLabel, foundLabel, defaultLabel;
     private final String[] labels=new String[13];
 
@@ -29,7 +30,6 @@ final class SecondsBar extends View {
         night=nightMode;
         dp=getResources().getDisplayMetrics().density;
         blue=night?0xff84b4ff:0xff1a5ed6;
-        blueMuted=night?0xff36517a:0xffa9c4f2;
         orange=night?0xffffad60:0xffc45508;
         teal=night?0xff4ce3b0:0xff008562;
         trackBg=night?0xff3b3f4a:0xffd4d9e2;
@@ -38,9 +38,10 @@ final class SecondsBar extends View {
         rangeInk=night?0xff767f90:0xff7e8796;
         minLabel=c.getString(R.string.bar_min);
         maxLabel=c.getString(R.string.bar_max);
-        foundLabel=c.getString(R.string.legend_found_short);
-        defaultLabel=c.getString(R.string.legend_default_short);
+        foundLabel=c.getString(R.string.legend_found);
+        defaultLabel=c.getString(R.string.legend_default);
         p.setStrokeCap(Paint.Cap.ROUND);
+        p.setStrokeJoin(Paint.Join.ROUND);
         setLayoutDirection(LAYOUT_DIRECTION_LTR);
         for(int i=1;i<=12;i++)labels[i]=String.valueOf(i);
     }
@@ -87,13 +88,13 @@ final class SecondsBar extends View {
 
     @Override protected void onMeasure(int ws, int hs){
         int w=MeasureSpec.getSize(ws);
-        int h=Math.round(92*dp);
+        int h=Math.round(102*dp);
         setMeasuredDimension(w, resolveSize(h, hs));
     }
 
     private float leftPad(){return 20f;}
     private float rightPad(){return 20f;}
-    private float trackY(){return 49f;}
+    private float trackY(){return 46f;}
 
     private float valueToX(int v, float widthDp){
         float left=leftPad();
@@ -125,7 +126,7 @@ final class SecondsBar extends View {
             float dx=valueToX(delaySec, widthDp);
             if(startSec==delaySec){
                 if(Math.abs(xDp-sx)<=14f){
-                    dragging=3; // decide by drag direction
+                    dragging=3;
                 }else{
                     dragging=xDp<sx?1:2;
                     applyDrag(e.getX());
@@ -181,7 +182,7 @@ final class SecondsBar extends View {
     private void drawBadge(Canvas c, String text, int color, float x, float y, float halfW, boolean filled){
         p.setStyle(Paint.Style.FILL);
         p.setColor(color);
-        p.setAlpha(filled?225:38);
+        p.setAlpha(filled?235:38);
         c.drawRoundRect(x-halfW, y-11.5f, x+halfW, y+11.5f, 8f, 8f, p);
         tip.rewind();
         tip.moveTo(x-3.8f, y+11.5f);
@@ -223,51 +224,65 @@ final class SecondsBar extends View {
         float hitX=left+(found-1)*unit;
         float alphaMul=isEnabled()?1f:0.45f;
 
-        // 1. Base track (1..12)
+        // 1. Clean base track (1..12)
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(4.5f);
         p.setColor(trackBg);
         p.setAlpha((int)(255*alphaMul));
         c.drawLine(x1, y, x12, y, p);
 
-        // 2. Muted blue fill from 1 to startSec
-        if(startSec>1){
-            p.setColor(blueMuted);
-            p.setAlpha((int)(210*alphaMul));
-            c.drawLine(x1, y, sx, y, p);
-        }
-
-        // 3. Soft teal scan-range highlight from startSec to 12
-        p.setColor(teal);
-        p.setAlpha((int)((night?110:95)*alphaMul));
-        c.drawLine(sx, y, x12, y, p);
-
-        // 4. Primary blue segment from startSec to delaySec
-        if(delaySec>startSec){
+        // 2. Single clean One UI blue fill for pause duration (1..delaySec)
+        if(delaySec>1){
             p.setColor(blue);
             p.setAlpha((int)(245*alphaMul));
-            c.drawLine(sx, y, dx, y, p);
+            c.drawLine(x1, y, dx, y, p);
         }
 
-        // 5. Subtle track anchor dots for default (10) and found
+        // 3. Mint bracket underneath track showing the exact auto-scan span (startSec..12)
+        float bTop=y+12.5f, bBot=y+18f;
+        float r=Math.min(4.5f, Math.max(0f, (x12-sx)*0.25f));
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(2.0f);
+        p.setColor(teal);
+        p.setAlpha((int)((dragging==1?245:165)*alphaMul));
+        bracket.rewind();
+        if(startSec<12){
+            bracket.moveTo(sx, bTop);
+            bracket.lineTo(sx, bBot-r);
+            bracket.quadTo(sx, bBot, sx+r, bBot);
+            bracket.lineTo(x12-r, bBot);
+            bracket.quadTo(x12, bBot, x12, bBot-r);
+            bracket.lineTo(x12, bTop);
+            c.drawPath(bracket, p);
+        }else{
+            c.drawLine(x12, bTop, x12, bBot, p);
+        }
+
+        // 4. Subtle track anchor dots for default (10) and found
         p.setStyle(Paint.Style.FILL);
         p.setColor(blue);
-        p.setAlpha((int)(140*alphaMul));
+        p.setAlpha((int)(145*alphaMul));
         c.drawCircle(baseX, y, 2.2f, p);
         if(found>0 && found!=10){
             p.setColor(orange);
-            p.setAlpha((int)(155*alphaMul));
+            p.setAlpha((int)(165*alphaMul));
             c.drawCircle(hitX, y, 2.2f, p);
         }
 
-        // 6. Pointer badges above track (10 default, found, plus active drag tooltip)
+        // 5. Pointer badges above track (default 10, found, or active drag tooltip)
         float badgeY=y-25f;
         float halfW=(found>0 && Math.abs(found-10)==1)?Math.min(14.5f, unit*0.44f):15f;
         p.setTextSize(Math.min(14f, halfW*1.12f));
         if(dragging==1){
-            drawBadge(c, labels[startSec]+"~", teal, sx, badgeY, 17f, true);
+            String tipText=getContext().getString(R.string.bar_drag_start, startSec);
+            float tw=Math.max(20f, p.measureText(tipText)*0.5f+8f);
+            float cx=Math.max(tw+2f, Math.min(w-tw-2f, sx));
+            drawBadge(c, tipText, teal, cx, badgeY, tw, true);
         }else if(dragging==2){
-            drawBadge(c, labels[delaySec], blue, dx, badgeY, 15.5f, true);
+            String tipText=getContext().getString(R.string.sec_value, delaySec);
+            float tw=Math.max(18f, p.measureText(tipText)*0.5f+7f);
+            float cx=Math.max(tw+2f, Math.min(w-tw-2f, dx));
+            drawBadge(c, tipText, blue, cx, badgeY, tw, true);
         }else{
             drawBadge(c, labels[10], blue, baseX, badgeY, halfW, false);
             if(found==10){
@@ -279,7 +294,7 @@ final class SecondsBar extends View {
             }
         }
 
-        // 7. Handles (or active testing step indicator while scanning)
+        // 6. Handles (or active testing step indicator while scanning)
         if(testingStep>0){
             float tx=left+(clamp(testingStep)-1)*unit;
             p.setStyle(Paint.Style.FILL);
@@ -314,8 +329,8 @@ final class SecondsBar extends View {
             p.setAlpha((int)(255*alphaMul));
             c.drawCircle(dx, y, 6.2f, p);
         }else{
-            // Left handle: scan start (teal)
-            float sr=dragging==1?10.5f:8.8f;
+            // Left handle: scan start (mint)
+            float sr=dragging==1?10.5f:8.6f;
             if(dragging==1){
                 p.setStyle(Paint.Style.FILL);
                 p.setColor(teal);
@@ -327,12 +342,12 @@ final class SecondsBar extends View {
             p.setAlpha(255);
             c.drawCircle(sx, y, sr, p);
             p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(2.6f);
+            p.setStrokeWidth(2.5f);
             p.setColor(teal);
             p.setAlpha((int)(255*alphaMul));
             c.drawCircle(sx, y, sr, p);
             p.setStyle(Paint.Style.FILL);
-            c.drawCircle(sx, y, 2.4f, p);
+            c.drawCircle(sx, y, 2.3f, p);
 
             // Right handle: pause duration (blue)
             float dr=dragging==2?11.5f:9.8f;
@@ -353,37 +368,39 @@ final class SecondsBar extends View {
             c.drawCircle(dx, y, dr, p);
         }
 
-        // 8. Bottom row: 1초 ... centered legend ... 12초
-        float bottomY=y+26f;
+        // 7. Range endpoints cleanly below bracket
+        float rangeY=y+29f;
         p.setStyle(Paint.Style.FILL);
         p.setTypeface(Typeface.DEFAULT);
         p.setTextSize(11.5f);
         p.setColor(rangeInk);
         p.setAlpha(255);
-        float baseline=bottomY-(p.ascent()+p.descent())*0.5f;
+        float rangeBaseline=rangeY-(p.ascent()+p.descent())*0.5f;
         p.setTextAlign(Paint.Align.LEFT);
-        c.drawText(minLabel, left-2f, baseline, p);
+        c.drawText(minLabel, left-2f, rangeBaseline, p);
         p.setTextAlign(Paint.Align.RIGHT);
-        c.drawText(maxLabel, w-right+2f, baseline, p);
+        c.drawText(maxLabel, w-right+2f, rangeBaseline, p);
 
-        // Centered compact legend: Start Xs · Found · Default
-        p.setTextSize(11.8f);
-        String startText=getContext().getString(R.string.legend_start, startSec);
-        float gap=11f;
+        // 8. Dedicated clear legend row below (full words, zero collisions)
+        float legendY=y+46f;
+        p.setTypeface(Typeface.DEFAULT);
+        p.setTextSize(12f);
+        String startText=getContext().getString(R.string.legend_scan_start, startSec);
+        float gap=14f;
         float wStart=10.5f+p.measureText(startText);
         float wDef=10.5f+p.measureText(defaultLabel);
         if(found>0){
             float wFound=10.5f+p.measureText(foundLabel);
             float total=wStart+gap+wFound+gap+wDef;
             float cx=(w-total)*0.5f;
-            cx=drawLegendItem(c, cx, bottomY, teal, startText)+gap;
-            cx=drawLegendItem(c, cx, bottomY, orange, foundLabel)+gap;
-            drawLegendItem(c, cx, bottomY, blue, defaultLabel);
+            cx=drawLegendItem(c, cx, legendY, teal, startText)+gap;
+            cx=drawLegendItem(c, cx, legendY, orange, foundLabel)+gap;
+            drawLegendItem(c, cx, legendY, blue, defaultLabel);
         }else{
             float total=wStart+gap+wDef;
             float cx=(w-total)*0.5f;
-            cx=drawLegendItem(c, cx, bottomY, teal, startText)+gap;
-            drawLegendItem(c, cx, bottomY, blue, defaultLabel);
+            cx=drawLegendItem(c, cx, legendY, teal, startText)+gap;
+            drawLegendItem(c, cx, legendY, blue, defaultLabel);
         }
 
         c.restore();

@@ -13,8 +13,25 @@
     <string name="status_idle_sub">일반 충전으로 잡히면 %1$d초 쉬었다 고속으로 다시 연결해요</string>
     <string name="status_fast_title">Qi2 고속 무선충전 중</string>
     <string name="status_fast_sub">고속 무선충전이 정상적으로 유지되고 있어요</string>
-    <string name="status_fast_setting_off_title">고속 무선충전 설정 꺼짐</string>
+    <string name="status_fast_hot_sub">온도가 높아지면 갤럭시에서 고속 충전을 일시 제한할 수 있어요</string>
+    <string name="status_fast_setting_off_title">고속 무선충전 비활성화됨</string>
     <string name="status_fast_setting_off_sub">휴대폰 배터리 설정에서 고속 무선충전을 켜 주세요</string>
+    <string name="status_heat_limit_title">발열로 고속 무선충전 제한됨</string>
+    <string name="status_heat_limit_sub">기기 온도(%1$s)가 높아 갤럭시에서 고속 충전을 제한 중이에요</string>
+    <string name="status_cold_limit_title">저온으로 고속 무선충전 제한됨</string>
+    <string name="status_cold_limit_sub">배터리 온도(%1$s)가 낮아 갤럭시에서 고속 충전을 제한 중이에요</string>
+    <string name="status_paused_system_title">무선충전 일시정지됨</string>
+    <string name="status_paused_system_sub">시스템 충전 보호 기능에 의해 충전이 멈춰 있어요</string>
+    <string name="status_battery_protect_sub">갤럭시 배터리 보호 설정에 의해 충전이 멈춰 있어요</string>
+    <string name="status_full_title">무선충전 완료</string>
+    <string name="status_full_sub">배터리가 완충되어 고속 충전이 종료됐어요</string>
+
+    <string name="limit_setting_off">고속 무선충전 설정 꺼짐</string>
+    <string name="limit_heat">갤럭시 발열 보호 제한 · %1$s</string>
+    <string name="limit_heat_warn">발열 주의 · %1$s</string>
+    <string name="limit_cold">갤럭시 저온 보호 제한 · %1$s</string>
+    <string name="limit_battery_protect">갤럭시 배터리 보호 활성</string>
+    <string name="limit_paused_system">시스템 보호로 충전 일시정지</string>
     <string name="status_normal_used_title">일반 무선충전 유지 중</string>
     <string name="status_normal_used_sub">이번 연결에서 한 번 재시도해 추가 중단 없이 유지해요</string>
     <string name="status_normal_detected_title">일반 무선충전 감지됨</string>
@@ -45,9 +62,10 @@
     <string name="sec_testing">%1$d초 테스트</string>
     <string name="bar_min">1초</string>
     <string name="bar_max">12초</string>
-    <string name="legend_start">시작 %1$d초</string>
-    <string name="legend_found_short">탐색</string>
-    <string name="legend_default_short">기본</string>
+    <string name="bar_drag_start">탐색 %1$d초~</string>
+    <string name="legend_scan_start">탐색 시작 %1$d초</string>
+    <string name="legend_found">찾은 값</string>
+    <string name="legend_default">기본값</string>
     <string name="bar_cd_range">탐색 시작 %1$d초, 충전 일시정지 시간 %2$d초, 기본 10초</string>
     <string name="bar_cd_range_found">탐색 시작 %1$d초, 충전 일시정지 시간 %2$d초, 기본 10초, 탐색 결과 %3$d초</string>
 
