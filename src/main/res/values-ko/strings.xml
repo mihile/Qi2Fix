@@ -28,9 +28,9 @@
 
     <string name="scan_wait_title">일반 무선충전 대기 중</string>
     <string name="scan_wait_sub_fast">충전기 전원을 뺐다 다시 연결해 일반 충전으로 시작해 주세요</string>
-    <string name="scan_wait_sub_idle">충전기에 올리면 1초부터 차례로 테스트해 최적 시간을 찾아요</string>
+    <string name="scan_wait_sub_idle">충전기에 올리면 %1$d초부터 12초까지 차례로 테스트해요</string>
     <string name="scan_confirm_title">일반 충전 확인 중 · %1$d초</string>
-    <string name="scan_confirm_sub">고속으로 저절로 안 바뀌면 1초부터 테스트를 시작해요</string>
+    <string name="scan_confirm_sub">고속으로 저절로 안 바뀌면 %1$d초부터 테스트를 시작해요</string>
     <string name="scan_pause_title">%1$d초 테스트 · %2$d초 일시정지</string>
     <string name="scan_pause_sub">%1$d초 쉬었다 다시 연결해 고속 전환이 되는지 시험 중이에요</string>
     <string name="scan_fast_title">%1$d초 테스트 · 고속 충전 감지됨</string>
@@ -40,7 +40,7 @@
 
     <string name="delay_title">충전 일시정지 시간</string>
     <string name="delay_hint_idle">고속 충전 재연결을 위해 충전을 멈춰두는 시간이에요</string>
-    <string name="delay_hint_scan">1초부터 늘려가며 고속 충전이 되는 최소 시간을 찾고 있어요</string>
+    <string name="delay_hint_scan">%1$d초부터 늘려가며 고속 충전이 되는 최소 시간을 찾고 있어요</string>
     <string name="sec_value">%1$d초</string>
     <string name="sec_testing">%1$d초 테스트</string>
     <string name="bar_min">1초</string>
@@ -51,7 +51,8 @@
     <string name="bar_cd_base">충전 일시정지 시간, 기본 10초</string>
     <string name="bar_cd_with_found">충전 일시정지 시간, 기본 10초, 탐색 결과 %1$d초</string>
 
-    <string name="btn_scan_start">내 충전기 최적 시간 찾기</string>
+    <string name="btn_scan_from_8">8~12초 자동 탐색</string>
+    <string name="btn_scan_from_1">1~12초 자동 탐색</string>
     <string name="btn_scan_stop">탐색 중지</string>
 
     <string name="toast_install_shizuku">Shizuku 앱을 먼저 설치해 주세요.</string>

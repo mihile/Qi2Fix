@@ -48,7 +48,7 @@ Short disconnects (`1–7s`) consistently returned to standard wireless charging
 - **Automatic Fast-Charge Recovery**: When standard wireless charging (`online=10`) persists for **6 seconds** (so chargers that naturally negotiate fast charging in ~2 seconds are never interrupted), Qi2Fix briefly pauses wireless charging and reconnects to trigger Qi2 fast charging.
 - **One Retry per Attachment**: Runs at most once per charger placement to prevent infinite disconnect loops.
 - **Safe Restore-First Design**: Schedules the receiver re-enable command on-device *before* pausing the receiver, ensuring wireless charging is restored even if the app is killed mid-cycle.
-- **Built-in Optimal Time Finder (1–12s)**: Tests from `1s` upward until Qi2 fast wireless charging holds, saves the shortest working duration, and marks both your discovered result and the `10s` default on the slider.
+- **Built-in Optimal Time Finder (8–12s or 1–12s)**: Choose a quick **8–12s** scan or a full **1–12s** scan to find the shortest working pause duration, automatically saving the result and marking both the found time and the `10s` default on the slider.
 - **Live Qi2 Ring Status UI**: Always-visible One UI-styled Qi2 coil animation that reflects real-time wireless charging and recovery states.
 - **Automatic Localization**: Displays Korean on Korean-locale devices and English everywhere else (with Android 13+ per-app language support).
 - **Ultra-Low Battery & Zero Network Access**:
@@ -81,7 +81,7 @@ Short disconnects (`1–7s`) consistently returned to standard wireless charging
 3. Open **Qi2Fix** and turn the main switch **ON**.
    - If Shizuku is not running, Qi2Fix opens the Shizuku app automatically.
    - When prompted, grant Shizuku permission (`Allow all the time`).
-4. *(Optional)* Tap **Find best time for charger** and place your phone on your charger in standard wireless charging mode to automatically find the shortest working pause duration between 1s and 12s.
+4. *(Optional)* Tap **Scan 8–12s** (quick) or **Scan 1–12s** (full) and place your phone on your charger in standard wireless charging mode to automatically find the shortest working pause duration.
 
 ---
 

@@ -36,9 +36,18 @@ class Check {
             }
             assert !c.cycling && !c.scan && c.saved==(first==13?10:first) && c.found==(first==13?7:first);
         }
+        for(int first=8;first<=13;first++){
+            Check c=new Check();c.seconds=8;
+            for(int n=8;n<=Math.min(first,12);n++){
+                assert c.cycling && c.seconds==n && c.scan;
+                c.mode=n==first?100:10;
+                c.completeCycle();
+            }
+            assert !c.cycling && !c.scan && c.saved==(first==13?10:first) && c.found==(first==13?7:first);
+        }
         Check c=new Check();c.mode=1;c.completeCycle();assert !c.scan && !c.cycling && c.saved==10;
         c=new Check();c.mode=100;c.scan=false;c.completeCycle();assert c.saved==10 && c.found==7 && !c.cycling;
-        System.out.println("PASS: 1..12, no success, disconnect, cancellation");
+        System.out.println("PASS: 1..12, 8..12, no success, disconnect, cancellation");
     }
 }
 """

@@ -28,9 +28,9 @@
 
     <string name="scan_wait_title">Waiting for standard charge</string>
     <string name="scan_wait_sub_fast">Unplug and replug the charger to start in standard mode</string>
-    <string name="scan_wait_sub_idle">Place on charger to test from 1s upward for the best time</string>
+    <string name="scan_wait_sub_idle">Place on charger to test from %1$ds to 12s</string>
     <string name="scan_confirm_title">Confirming standard charge · %1$ds</string>
-    <string name="scan_confirm_sub">Starting 1s test if fast charging does not kick in</string>
+    <string name="scan_confirm_sub">Starting %1$ds test if fast charging does not kick in</string>
     <string name="scan_pause_title">Testing %1$ds · Pausing %2$ds</string>
     <string name="scan_pause_sub">Testing if a %1$ds pause triggers fast wireless charging</string>
     <string name="scan_fast_title">Testing %1$ds · Fast charge detected</string>
@@ -40,7 +40,7 @@
 
     <string name="delay_title">Charge pause duration</string>
     <string name="delay_hint_idle">Pause duration before retrying fast charge</string>
-    <string name="delay_hint_scan">Testing from 1s up to find the shortest working pause</string>
+    <string name="delay_hint_scan">Testing from %1$ds up to find the shortest working pause</string>
     <string name="sec_value">%1$ds</string>
     <string name="sec_testing">Testing %1$ds</string>
     <string name="bar_min">1s</string>
@@ -51,7 +51,8 @@
     <string name="bar_cd_base">Charge pause duration, default 10 seconds</string>
     <string name="bar_cd_with_found">Charge pause duration, default 10 seconds, found %1$d seconds</string>
 
-    <string name="btn_scan_start">Find best time for charger</string>
+    <string name="btn_scan_from_8">Scan 8–12s</string>
+    <string name="btn_scan_from_1">Scan 1–12s</string>
     <string name="btn_scan_stop">Stop search</string>
 
     <string name="toast_install_shizuku">Please install the Shizuku app first.</string>

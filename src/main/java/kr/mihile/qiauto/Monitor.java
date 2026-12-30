@@ -96,7 +96,7 @@ public class Monitor extends Service {
                 .putString("result",fast?"fast":"checking").apply();
         }
     }
-    static final String SEARCH="search", CANCEL="cancel";
+    static final String SEARCH="search", CANCEL="cancel", EXTRA_START="start";
     boolean searching(){return prefs(this).getBoolean("scan",false);}
     void result(String message){
         prefs(this).edit().putBoolean("scan",false).putString("result",message).apply();
@@ -117,7 +117,7 @@ public class Monitor extends Service {
         waiting=false;
         if(!permitted()||!normal(battery())||(used&&!searching())){release();return;}
         test=searching();
-        seconds=test?1:prefs(this).getInt("seconds",10);
+        seconds=test?Math.max(1,Math.min(12,prefs(this).getInt("scan_start",1))):prefs(this).getInt("seconds",10);
         beginCycle();
     };
     void beginCycle(){
@@ -212,9 +212,10 @@ public class Monitor extends Service {
             else if(android.provider.Settings.System.getInt(getContentResolver(),"wireless_fast_charging",0)!=1)
                 result("err_fast_off");
             else{
+                int startSec=Math.max(1,Math.min(12,intent.getIntExtra(EXTRA_START,1)));
                 h.removeCallbacks(check);waiting=false;release();
                 phase(0,0,"wait");
-                prefs(this).edit().putBoolean("scan",true).apply();
+                prefs(this).edit().putInt("scan_start",startSec).putBoolean("scan",true).apply();
                 evaluate(battery());
             }
         }else if(intent!=null && CANCEL.equals(intent.getAction())){
